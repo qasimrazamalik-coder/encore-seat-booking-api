@@ -1,6 +1,16 @@
 # Encore
 
-**An event seat-booking backend that never sells a seat twice: expiring holds, all-or-nothing seat locking, idempotent checkout.**
+Encore handles temporary seat reservations and checkout for small venues. The key constraint is that two buyers can select the same seat, but only one can hold it.
+
+### What happens when 30 buyers request one seat?
+
+[Follow the hold transaction](src/modules/holds/service.js) · [Inspect the tests](tests/) · [Run locally](#run-it)
+
+`createHold` locks the requested seat rows in ID order before checking availability. Consistent lock ordering reduces the risk of deadlocks when two groups request overlapping seats in different orders.
+
+After setup, run `npm test`. In the single-seat race, expect one HTTP 201 response and 29 `SEATS_UNAVAILABLE` errors. The [test runner](scripts/run-tests.js) creates an isolated PostgreSQL database.
+
+**Scope.** Payments use a simulated gateway. The race test exercises database contention, not live payment settlement.
 
 [![CI](https://github.com/qasimrazamalik-coder/encore-seat-booking-api/actions/workflows/ci.yml/badge.svg)](https://github.com/qasimrazamalik-coder/encore-seat-booking-api/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-20%20%7C%2022-339933?logo=nodedotjs&logoColor=white)
